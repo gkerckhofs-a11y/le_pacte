@@ -357,3 +357,35 @@ test('Hotspring : les crises en réserve se rejouent dans une nouvelle séance',
  const applied=g.state.campaign.interludeHistory.filter(e=>e.includes('budget local'));
  assert.equal(applied.length,1);
 });
+
+test('Hotspring : le refus de réserver le corridor laisse le sentier praticable pour le dilemme suivant',()=>{
+ const game=newCampaign({scenarioVersion:'1.2.0'});
+ game.command('start');
+ for(let i=0;i<60&&game.state.currentDilemmaId!=='D09';i++){
+  if(game.state.phase==='REVEALED'||game.state.phase==='CHECKPOINT')game.command('next');
+  else game.vote('pour');
+ }
+ assert.equal(game.state.currentDilemmaId,'D09');
+ const before=game.state;
+ for(const side of ['pour','contre']){
+  game.replaceState(before);
+  game.vote(side);
+  const river=narrativePublicView(game.state);
+  const corridor=river.campaign.landscape.layers.find(layer=>layer.id==='corridor');
+  assert.equal(corridor.kind,'corridor');
+  if(side==='contre'){
+   assert.match(river.reveal.narration,/sentier reste praticable.*refuse de réserver un corridor/);
+   assert.equal(river.reveal.chronicle.summary,river.reveal.narration);
+   assert.match(corridor.label,/sans protection/);
+  }else assert.equal(corridor.label,'Corridor riverain');
+  game.command('next');
+  const herd=narrativePublicView(game.state);
+  assert.equal(herd.dilemma.id,'D10');
+  assert.equal(herd.phase,'PRESENTATION');
+  if(side==='contre')assert.match(herd.dilemma.public_text,/sentier reste praticable.*refus de réserver un corridor/);
+  else assert.doesNotMatch(herd.dilemma.public_text,/refus de réserver un corridor/);
+  game.vote('pour');
+  const crossing=narrativePublicView(game.state);
+  assert.equal(crossing.reveal.chronicle.title,'Le passage direct est autorisé.');
+ }
+});
