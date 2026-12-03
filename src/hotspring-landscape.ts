@@ -66,8 +66,8 @@ export function hotspringLandscape(s){
  if(h('AUBERGE_REGLEMENTEE'))add('saloon','inn','Auberge réglementée');
  if(h('DISPENSAIRE'))add('clinic','clinic','Dispensaire');
  if(h('ACCORD_RIVIERE')||h('EXPANSION_RIVIERE'))
-  add('corridor',h('ACCORD_ROMPU')||h('EXPANSION_RIVIERE')?'fence':'corridor',
-   h('ACCORD_ROMPU')?'Piquets de l’accord rompu':h('EXPANSION_RIVIERE')?'Parcelles sur la rive':'Corridor riverain',
+  add('corridor',h('ACCORD_ROMPU')?'fence':'corridor',
+   h('ACCORD_ROMPU')?'Piquets de l’accord rompu':h('EXPANSION_RIVIERE')?'Sentier riverain praticable, sans protection':'Corridor riverain',
    {fixed:hotspringRiverSites.corridor});
  if(h('PASSAGE_DIRECT')||h('DETOUR_TROUPEAUX'))
   add('crossing',h('PASSAGE_DIRECT')?'trail':'ridgeTrail',h('PASSAGE_DIRECT')?'Passage direct des troupeaux':'Détour des troupeaux',

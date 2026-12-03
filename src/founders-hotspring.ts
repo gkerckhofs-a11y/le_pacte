@@ -283,7 +283,9 @@ export function campaignDilemma(s,d){
   return {image:scene,tendencies:{pour:a.tendencies,contre:b.tendencies},
    labels:{pour:a.title,contre:b.title},vote_question:a.quote+'\n'+b.quote};
  }
- return {image:scene,tendencies:copy(s.scenario.campaign.rules[d.id]?.tendencies??null)};
+ const riverContext=d.id==='D10'&&c.markers.includes('EXPANSION_RIVIERE')?
+  {public_text:'Les premiers lots ont été délimités près de la rivière. Le sentier reste praticable malgré le refus de réserver un corridor d’usage commun.\n'+d.public_text}:{};
+ return {...riverContext,image:scene,tendencies:copy(s.scenario.campaign.rules[d.id]?.tendencies??null)};
 }
 
 function relationLabel(trust,markers){

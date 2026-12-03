@@ -551,7 +551,7 @@
           }
         },
         "contre": {
-          "narration": "Les lignes d’arpentage atteignent la rivière et les premiers lots sont réclamés avant la fin de la semaine. La délégation replie sa carte et repart. Aucun coup de feu n’est tiré ; chacun comprend néanmoins que Hotspring a choisi l’expansion.",
+          "narration": "Le géomètre délimite les premiers lots près de la rivière. Le sentier reste praticable, mais le Conseil refuse de réserver un corridor d’usage commun. La délégation replie sa carte et repart sans garantie pour les futurs passages.",
           "effects": [
             {
               "indicator": "economie",
@@ -572,7 +572,7 @@
           "next_id": "D10",
           "chronicle": {
             "title": "L’accord est refusé.",
-            "summary": "Les lignes d’arpentage atteignent la rivière et les premiers lots sont réclamés avant la fin de la semaine. La délégation replie sa carte et repart. Aucun coup de feu n’est tiré ; chacun comprend néanmoins que Hotspring a choisi l’expansion."
+            "summary": "Le géomètre délimite les premiers lots près de la rivière. Le sentier reste praticable, mais le Conseil refuse de réserver un corridor d’usage commun. La délégation replie sa carte et repart sans garantie pour les futurs passages."
           }
         }
       },
@@ -2373,7 +2373,7 @@
             "Compromis annoncé : moins de lots disponibles près de l’eau."
           ],
           "contre": [
-            "Les terres riveraines restent ouvertes aux claims.",
+            "De nouveaux lots peuvent être délimités près de la rivière. Le sentier reste praticable.",
             "Économie ↑ · Démographie ↑ · Écologie ↓",
             "Relation avec la communauté voisine ↓↓",
             "Compromis annoncé : la ville gagne de l’espace mais renonce à un accord préventif."
