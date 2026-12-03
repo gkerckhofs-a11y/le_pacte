@@ -218,7 +218,10 @@ function render(s){
   set('regieSceneText',s.reveal?.narration??[s.dilemma?.public_text,s.dilemma?.vote_question].filter(Boolean).join(' '));
   renderChicagoChoices($('regieSceneOptions'),s);
  }
- set('dilemmaInfo',s.dilemma?'Délibération : '+s.dilemma.title+(s.dilemma.vote_question?' — '+s.dilemma.vote_question:''):'');
+ const proposalRejected=Boolean(s.campaign)&&s.reveal?.winner==='contre';
+ const proposal=s.dilemma?.vote_question;
+ set('dilemmaInfo',s.dilemma?(proposalRejected?'Dilemme : ':'Délibération : ')+s.dilemma.title+
+  (proposal&&!proposalRejected?' — '+proposal:''):'');
  set('tiePriority','Tirage de départage final : '+s.finalTieOrder.map(id=>teamLabel(s,id)).join(' → '));
  $('start').hidden=s.phase!=='READY';
  $('reveal').hidden=s.phase!=='AWAITING_REVEAL';

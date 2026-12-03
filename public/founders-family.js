@@ -142,7 +142,9 @@ function render(data){
  set('dilemmaLabel',data.dilemma?'Chapitre '+data.dilemma.chapter:data.chicago?'La Commission':'Conseil des Fondateurs');
  set('dilemmaTitle',data.dilemma?.title||(data.phase==='FINISHED'?'Fin de la campagne':'Conseil en préparation'));
  set('dilemmaText',data.dilemma?.public_text||'');
- set('question',data.dilemma?.vote_question||'');
+ const proposalRejected=Boolean(data.campaign)&&data.reveal?.winner==='contre';
+ $('question').hidden=proposalRejected;
+ set('question',proposalRejected?'':data.dilemma?.vote_question||'');
  const keyDecision=data.chicagoAmbition?.pivots.find(decision=>decision.current);
  renderKeyDecisionBanner($('keyDecisionBanner'),keyDecision);
  renderChicagoChoices($('chicagoChoices'),data,keyDecision?.choice);

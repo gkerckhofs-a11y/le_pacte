@@ -202,7 +202,8 @@ function render(s){
  text('dilemmaTitle',s.dilemma?.title||(s.phase==='FINISHED'?(s.chicago?'Les Conseils de Chicago sont terminés':'La ville entre dans l’histoire'):'Bienvenue au Conseil'));
  if(s.chicago&&s.phase==='SUSPENDED')text('chapter','Séance sauvegardée');
  text('dilemmaText',s.dilemma?.public_text||(s.phase==='FINISHED'?'Les délibérations sont terminées.':'Le Conseil attend le signal de la régie.'));
- text('question',sceneOnly?'':s.dilemma?.vote_question||'');
+ const proposalRejected=Boolean(s.campaign)&&s.reveal?.winner==='contre';
+ text('question',sceneOnly||proposalRejected?'':s.dilemma?.vote_question||'');
  renderChicagoChoices($('chicagoChoices'),s);
  drawGauges(s);
  if(!s.succession)drawPanoramaStability(s,manual||Boolean(s.campaign));

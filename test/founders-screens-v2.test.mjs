@@ -679,3 +679,41 @@ test('Bilan Hotspring : portrait du chapitre, six jauges et secours du même sta
  assert.equal(get('cityCinema').hidden,true);
  assert.equal(get('cinemaTools').hidden,true);
 });
+
+test('Hotspring : le refus du passage des troupeaux annonce le détour sur les trois écrans',async()=>{
+ const game=newCampaign({scenarioVersion:'1.2.0',ownerId:owner.id,rehearsal:true});
+ const advance=()=>game.command(game.state.phase==='NEGOTIATION'?'beginVote':'next',{},owner);
+ game.command('start',{},owner);
+ for(let i=0;i<60&&!(game.state.currentDilemmaId==='D10'&&game.state.phase==='PRESENTATION');i++){
+  if(game.state.phase==='COUNCIL')game.vote('pour');
+  else advance();
+ }
+ assert.equal(game.state.currentDilemmaId,'D10');
+ assert.equal(game.state.phase,'PRESENTATION');
+ const proposal=/Hotspring autorise les troupeaux/;
+ const displays={
+  city:['question','outcomeTitle'],
+  family:['question','resultTitle'],
+  regie:['dilemmaInfo','outcomeDetail']
+ };
+ const views=await Promise.all(Object.entries(displays).map(async([app,ids])=>[app,ids,await screen(app,game.state)]));
+ for(const [, [question], {document}] of views)assert.match(document.getElementById(question).textContent,proposal);
+ advance();advance();game.vote('contre');
+ const result=narrativePublicView(game.state).reveal;
+ assert.equal(result.winner,'contre');
+ assert.match(result.visual.url,/d10_result_against_imposer_le_detour/);
+ assert.ok(game.state.campaign.markers.includes('DETOUR_TROUPEAUX'));
+ assert.ok(!game.state.campaign.markers.includes('PASSAGE_DIRECT'));
+ for(const [app,[question,outcome],{document,update}] of views){
+  await update(game.state);
+  assert.doesNotMatch(document.getElementById(question).textContent,proposal);
+  assert.match(document.getElementById(outcome).textContent,/détour est imposé|contourne la vallée par la crête/);
+  if(app==='regie')assert.equal(document.getElementById('outcomeHeading').textContent,'CONTRE l’emporte');
+ }
+ game.command('next',{},owner);
+ for(const [, [question],{document,update}] of views){
+  await update(game.state);
+  assert.match(document.getElementById(question).textContent,/comptoir de vallée/);
+  assert.equal(document.getElementById(question).hidden,false);
+ }
+});
