@@ -220,8 +220,9 @@ function render(s){
  }
  const proposalRejected=Boolean(s.campaign)&&s.reveal?.winner==='contre';
  const proposal=s.dilemma?.vote_question;
- set('dilemmaInfo',s.dilemma?(proposalRejected?'Dilemme : ':'Délibération : ')+s.dilemma.title+
-  (proposal&&!proposalRejected?' — '+proposal:''):'');
+ const dilemmaLabel=s.campaign&&s.phase==='PRESENTATION'?'Nouveau dilemme : ':
+  proposalRejected?'Dilemme résolu : ':'Délibération : ';
+ set('dilemmaInfo',s.dilemma?dilemmaLabel+s.dilemma.title+(proposal&&!proposalRejected?' — '+proposal:''):'');
  set('tiePriority','Tirage de départage final : '+s.finalTieOrder.map(id=>teamLabel(s,id)).join(' → '));
  $('start').hidden=s.phase!=='READY';
  $('reveal').hidden=s.phase!=='AWAITING_REVEAL';
@@ -230,7 +231,7 @@ function render(s){
  if(s.campaign){
   if(s.phase==='CHECKPOINT'&&s.campaign.chapter>=5)finalLabel=s.campaign.chapter===6?'Qualifier les chartes':'Ouvrir le chapitre final';
   else if(s.phase==='REVEALED'&&s.reveal?.id==='D30')finalLabel='Lire l’épilogue';
-  else nextLabel=({INTRO:'Présenter le dilemme',PRESENTATION:'Ouvrir la négociation',REVEALED:'Poursuivre',CHECKPOINT:'Reprendre — chapitre suivant'})[s.phase];
+  else nextLabel=({INTRO:'Présenter le dilemme',PRESENTATION:'Ouvrir la négociation',REVEALED:'Afficher la suite sur la projection',CHECKPOINT:'Reprendre — chapitre suivant'})[s.phase];
  }else if(s.manualCouncil&&s.chicago&&s.phase==='PRESENTATION')nextLabel='Ouvrir la négociation';
  else if(s.phase==='REVEALED'){
   if(!terminal)nextLabel='Dilemme suivant';

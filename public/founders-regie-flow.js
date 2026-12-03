@@ -11,7 +11,7 @@ export function councilGuidance(s){
    CHECKPOINT:{step:3,title:'Le chapitre est sauvegardé',hint:'Lisez le bilan, puis poursuivez la campagne ou sauvegardez la séance pour la reprendre plus tard.'},
    SUSPENDED:{step:3,title:'La séance est sauvegardée',hint:s.campaign.version>=3?'La reprise restaure la phase, les mises et les engagements.':'La reprise restaure la phase, les mises et le temps restant.'},
    CHARTER_SUPPORT:{step:3,title:'Les familles qualifient les chartes',hint:'Les porte-paroles soutiennent une charte depuis leur terminal.'},
-   REVEALED:{step:3,title:s.reveal?.chronicle?.title??'Le résultat est affiché',hint:s.reveal?.id==='D30'?'Lisez l’épilogue de la ville.':'Laissez le groupe découvrir les effets et le panorama, puis poursuivez.'},
+   REVEALED:{step:3,title:s.reveal?.chronicle?.title??'Le résultat est affiché',hint:s.reveal?.id==='D30'?'Lisez l’épilogue de la ville.':'Laissez le groupe lire les conséquences. La suite ouvre un nouveau dilemme ou le bilan du chapitre.'},
    EPILOGUE:{step:3,title:'Annoncez le résultat et lisez l’épilogue',hint:'La projection affiche le classement. Vous pouvez ensuite dévoiler les objectifs et le détail des points.'},
    FINISHED:{step:3,title:'La campagne est archivée',hint:'Vous pouvez consulter le panorama, la chronique et les résultats.'}
   };

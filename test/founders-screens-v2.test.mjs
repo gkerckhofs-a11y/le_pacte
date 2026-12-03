@@ -680,16 +680,22 @@ test('Bilan Hotspring : portrait du chapitre, six jauges et secours du même sta
  assert.equal(get('cinemaTools').hidden,true);
 });
 
-test('Hotspring : le refus du passage des troupeaux annonce le détour sur les trois écrans',async()=>{
+test('Hotspring : le refus de l’accord de la rivière précède un nouveau vote sur les troupeaux',async()=>{
  const game=newCampaign({scenarioVersion:'1.2.0',ownerId:owner.id,rehearsal:true});
  const advance=()=>game.command(game.state.phase==='NEGOTIATION'?'beginVote':'next',{},owner);
  game.command('start',{},owner);
- for(let i=0;i<60&&!(game.state.currentDilemmaId==='D10'&&game.state.phase==='PRESENTATION');i++){
+ for(let i=0;i<60&&!(game.state.currentDilemmaId==='D09'&&game.state.phase==='PRESENTATION');i++){
   if(game.state.phase==='COUNCIL')game.vote('pour');
   else advance();
  }
- assert.equal(game.state.currentDilemmaId,'D10');
+ assert.equal(game.state.currentDilemmaId,'D09');
  assert.equal(game.state.phase,'PRESENTATION');
+ advance();advance();game.vote('contre');
+ const river=narrativePublicView(game.state);
+ assert.equal(river.phase,'REVEALED');
+ assert.equal(river.reveal.id,'D09');
+ assert.equal(river.reveal.chronicle.title,'L’accord est refusé.');
+ assert.match(river.reveal.visual.url,/d09_result_against/);
  const proposal=/Hotspring autorise les troupeaux/;
  const displays={
   city:['question','outcomeTitle'],
@@ -697,7 +703,24 @@ test('Hotspring : le refus du passage des troupeaux annonce le détour sur les t
   regie:['dilemmaInfo','outcomeDetail']
  };
  const views=await Promise.all(Object.entries(displays).map(async([app,ids])=>[app,ids,await screen(app,game.state)]));
- for(const [, [question], {document}] of views)assert.match(document.getElementById(question).textContent,proposal);
+ const projection=views.find(([app])=>app==='city')[2].document;
+ const regie=views.find(([app])=>app==='regie')[2].document;
+ assert.equal(projection.getElementById('dilemmaTitle').textContent,'L’accord de la rivière');
+ assert.equal(projection.getElementById('outcomeTitle').textContent,'L’accord est refusé.');
+ assert.equal(regie.getElementById('next').textContent,'Afficher la suite sur la projection');
+ game.command('next',{},owner);
+ const herd=narrativePublicView(game.state);
+ assert.equal(herd.phase,'PRESENTATION');
+ assert.equal(herd.reveal,null);
+ assert.equal(herd.history.at(-1).id,'D09');
+ for(const [, [question], {document,update}] of views){
+  await update(game.state);
+  assert.match(document.getElementById(question).textContent,proposal);
+  assert.equal(document.querySelector('#outcome, #lastReveal').hidden,true);
+ }
+ assert.equal(projection.getElementById('chapter').textContent,'Chapitre 3 · Nouveau dilemme');
+ assert.equal(projection.getElementById('dilemmaTitle').textContent,'Le passage des troupeaux');
+ assert.match(regie.getElementById('dilemmaInfo').textContent,/^Nouveau dilemme : Le passage des troupeaux/);
  advance();advance();game.vote('contre');
  const result=narrativePublicView(game.state).reveal;
  assert.equal(result.winner,'contre');
