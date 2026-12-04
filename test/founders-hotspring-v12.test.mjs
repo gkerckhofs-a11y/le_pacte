@@ -14,7 +14,7 @@ const setupNegotiation=()=>{
  return g;
 };
 
-test('V1.2 : catalogue, jauges initiales et 64 résultats hérités de la V1.1',()=>{
+test('V1.2 : catalogue, jauges initiales et calibrage démographique de quatre résultats',()=>{
  const latest=foundersPreview(hotspringSelection),previous=foundersPreview({...hotspringSelection,scenarioVersion:'1.1.0'});
  assert.equal(latest.selection.scenarioVersion,'1.2.0');
  assert.equal(latest.scenario.campaign.version,3);
@@ -22,14 +22,20 @@ test('V1.2 : catalogue, jauges initiales et 64 résultats hérités de la V1.1',
  assert.ok(HOTSPRING_INDICATORS.every(key=>latest.game.city[key]===5));
  assert.equal(calculateHotspringStability(latest.game.city),5);
  assert.equal(latest.scenario.dilemmas.length*2,64);
- assert.deepEqual(latest.scenario.dilemmas,previous.scenario.dilemmas);
  assert.deepEqual(latest.scenario.campaign.charters,previous.scenario.campaign.charters);
  assert.deepEqual(latest.scenario.campaign.families,previous.scenario.campaign.families);
+ const population={'D08:contre':1,'D11:pour':1,'D12:pour':1,'D12:contre':-1};
  const current=campaign().state,old=newCampaign().state;
  for(const [index,d] of latest.scenario.dilemmas.entries())for(const side of ['pour','contre']){
   const before=structuredClone(old),after=structuredClone(current);
   before.campaign.finalists=after.campaign.finalists=['A','B'];
-  assert.deepEqual(hotspringOutcome(after,d,side),hotspringOutcome(before,previous.scenario.dilemmas[index],side));
+  const original=hotspringOutcome(before,previous.scenario.dilemmas[index],side);
+  const updated=hotspringOutcome(after,d,side),delta=population[d.id+':'+side];
+  if(delta===undefined){assert.deepEqual(updated,original);continue;}
+  assert.deepEqual(updated.effects.find(effect=>effect.indicator==='demographie'),{indicator:'demographie',operation:'delta',value:delta});
+  assert.deepEqual(updated.effects.filter(effect=>effect.indicator!=='demographie'),original.effects);
+  assert.match(updated.narration,delta>0?/s’installent|s’installer|s’établissent/:/quittent Hotspring/);
+  assert.ok(latest.scenario.campaign.rules[d.id].tendencies[side].some(line=>line.includes('Démographie '+(delta>0?'↑':'↓'))));
  }
 });
 
@@ -118,7 +124,7 @@ test('V1.2 : offres sans réservation et contrôle des fonds à l’acceptation'
  assert.equal(narrativeFamilyView(g.state,'A').self.dollars,3);
 });
 
-test('V1.2 : aucun chronomètre actif et réserve distribuée à la clôture des votes',()=>{
+test('V1.2 : chronomètre facultatif et réserve distribuée à la clôture des votes',()=>{
  const g=campaign();
  for(const [action,phase] of [['start','INTRO'],['next','PRESENTATION'],['next','NEGOTIATION'],['beginVote','COUNCIL']]){
   g.command(action);
@@ -162,4 +168,33 @@ test('V1.2 : onze états de Stabilité et correction limitée aux cinq jauges',(
  const view=narrativePublicView(g.state);
  assert.equal(view.city.stabilite,6);
  assert.equal(view.campaign.stabilityLabel,'Ville en développement');
+});
+
+test('V1.2 : le chrono de négociation reste piloté par la régie et conserve le temps restant',()=>{
+ const g=setupNegotiation(),start=g.state.updatedAt;
+ assert.throws(()=>g.command('startNegotiationClock',{seconds:90},team('A')),/Régie uniquement/);
+ assert.throws(()=>g.command('startNegotiationClock',{seconds:4}),/5 à 7200 secondes/);
+ g.command('startNegotiationClock',{seconds:90},undefined,start+100);
+ assert.equal(g.state.clock.deadline,start+90100);
+ assert.deepEqual(narrativePublicView(g.state).clock,g.state.clock);
+ assert.deepEqual(narrativeFamilyView(g.state,'A').clock,g.state.clock);
+ g.command('pause',{},undefined,start+10100);
+ assert.equal(g.state.clock.remainingMs,80000);
+ g.command('adjustTime',{seconds:60});
+ assert.equal(g.state.clock.remainingMs,140000);
+ g.command('resume');
+ assert.equal(g.state.clock.deadline,g.state.updatedAt+140000);
+ g.command('endSitting',{},undefined,g.state.updatedAt+10000);
+ assert.equal(narrativePublicView(g.state).clock.deadline,null);
+ g.command('resumeSitting',{},undefined,g.state.updatedAt+600000);
+ const deadline=g.state.clock.deadline;
+ assert.equal(deadline,g.state.updatedAt+130000);
+ assert.equal(advanceNarrativeTime(g.state,deadline+60000),g.state);
+ assert.equal(g.state.phase,'NEGOTIATION');
+ g.command('adjustTime',{seconds:60},undefined,deadline+60000);
+ assert.equal(g.state.clock.deadline,g.state.updatedAt+60000);
+ assert.equal(g.state.timing.negotiationSeconds,90);
+ g.command('beginVote');
+ assert.equal(g.state.clock.deadline,null);
+ assert.throws(()=>g.command('startNegotiationClock',{seconds:90}),/Ouvrez la négociation/);
 });

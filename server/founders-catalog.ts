@@ -52,7 +52,7 @@ library=publishFoundersScenario(library,{payload:hotspring,version:'1.0.0',
 const hotspringV11=hotspringWithWellBeing(hotspring);
 library=publishFoundersScenario(library,{payload:hotspringV11,version:'1.1.0',
  source:{type:'bundled_fixture',label:'Les Colons de Hotspring — Bien-être, Stabilité et objectifs des cinq familles'}});
-library=publishFoundersScenario(library,{payload:{...hotspringV11,schema_version:'1.2.0',campaign:{...hotspringV11.campaign,version:3}},version:'1.2.0',
+library=publishFoundersScenario(library,{payload:hotspringWithWellBeing(hotspring,{manualCouncil:true}),version:'1.2.0',
  source:{type:'bundled_fixture',label:'Les Colons de Hotspring — trajectoires relatives et négociations contraignantes'}});
 export const foundersLibrary=library;
 export const foundersCatalog=()=>listFoundersLibrary(foundersLibrary);

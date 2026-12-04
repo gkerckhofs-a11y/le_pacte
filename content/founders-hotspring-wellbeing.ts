@@ -51,6 +51,14 @@ const settlementNotes={
  D15:{pour:' Une partie des ouvriers s’installe à l’année près du dépôt.'},
  D16:{pour:' Une partie des équipes s’établit à Hotspring à mesure que les postes se stabilisent.'},
 };
+const populationEffects={
+ D08:{contre:{delta:1,narration:' Les nouveaux logements serrés permettent à plusieurs familles de s’installer sur Main Street.'}},
+ D11:{pour:{delta:1,narration:' Le comptoir attire des artisans qui s’établissent à Hotspring avec leur famille.'}},
+ D12:{
+  pour:{delta:1,narration:' Les employés du relais et leurs familles s’installent près de la nouvelle route.'},
+  contre:{delta:-1,narration:' Plusieurs familles qui comptaient vivre du relais quittent Hotspring pour suivre la ligne de diligence.'}
+ }
+};
 const isOldIndicator=/^(Économie|Écologie|Sécurité|Bien-être|Démographie)\s*[↑↓]/;
 function updatedTendencies(original,values){
  const indicators=Object.entries(values).map(([key,value])=>labels[key]+' '+(value>0?'↑':'↓').repeat(Math.abs(value)));
@@ -58,19 +66,22 @@ function updatedTendencies(original,values){
  return [original[0],indicators.join(' · '),...notes];
 }
 
-export function hotspringWithWellBeing(base){
+export function hotspringWithWellBeing(base,{manualCouncil=false}={}){
  const story=structuredClone(base);
  const {campaign}=story;
- story.schema_version='1.1.0';
- campaign.version=2;
+ story.schema_version=manualCouncil?'1.2.0':'1.1.0';
+ campaign.version=manualCouncil?3:2;
  for(const [id,trajectory] of Object.entries(trajectories))campaign.families[id].trajectory=trajectory;
  for(const d of story.dilemmas){
   if(d.id==='D30')continue;
   for(const side of ['pour','contre']){
-   const values=dilemmaEffects[d.id][side];
-   d.outcomes[side].effects=toEffects(values);
-   const settlement=settlementNotes[d.id]?.[side];
-   if(settlement)d.outcomes[side].narration+=settlement;
+   const population=manualCouncil?populationEffects[d.id]?.[side]:null;
+   const values=population?{...dilemmaEffects[d.id][side],demographie:population.delta}:dilemmaEffects[d.id][side];
+   const outcome=d.outcomes[side];
+   outcome.effects=toEffects(values);
+   const settlement=population?.narration??settlementNotes[d.id]?.[side];
+   if(settlement)outcome.narration+=settlement;
+   if(population)outcome.chronicle.summary+=population.narration;
    const rule=campaign.rules[d.id];
    rule.tendencies[side]=updatedTendencies(rule.tendencies[side],values);
   }

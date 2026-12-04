@@ -48,6 +48,15 @@
      <div id="campaignActions" class="row" hidden></div>
      <button id="addTime" type="button" class="secondary" hidden>+ 1 minute</button><button id="removeTime" type="button" class="secondary" hidden>− 1 minute</button>
     </div>
+    <form id="negotiationClockForm" class="card" hidden>
+     <h3>Compte à rebours de négociation</h3>
+     <div class="row">
+      <label>Minutes<input id="negotiationClockMinutes" type="number" min="0" max="120" step="1" required></label>
+      <label>Secondes<input id="negotiationClockSeconds" type="number" min="0" max="59" step="1" required></label>
+      <button id="startNegotiationClock" type="submit">Démarrer le chrono</button>
+     </div>
+     <p class="small muted">De 5 secondes à 120 minutes. Quand le temps est écoulé, la régie ouvre le vote.</p>
+    </form>
     <section id="rehearsalPanel" class="card rehearsal-panel" aria-label="Régie de test" hidden>
      <h3 id="rehearsalHeading">Votes des familles en régie</h3><div id="rehearsalDecision"></div>
     </section>

@@ -411,7 +411,19 @@ function renderV2Controls(s){
  set('v2ControlsTitle',manual?'Réglages':'Chronos et réglages');
  $('timingForm').hidden=manual||Boolean(s.chicago);
  const ended=['EPILOGUE','FINISHED','SUCCESSION'].includes(s.phase),suspended=s.phase==='SUSPENDED',v2=s.experienceVersion===2;
- for(const id of ['addTime','removeTime'])$(id).hidden=!v2||manual||s.clock?.remainingMs==null||ended||suspended;
+ const negotiation=manual&&s.campaign?.version>=3&&s.phase==='NEGOTIATION';
+ const activeClock=Number.isFinite(s.clock?.remainingMs);
+ const clockForm=$('negotiationClockForm');
+ clockForm.hidden=!negotiation;
+ if(negotiation){
+  const seconds=s.timing.negotiationSeconds;
+  if(!document.activeElement?.closest('#negotiationClockForm')){
+   $('negotiationClockMinutes').value=String(Math.floor(seconds/60));
+   $('negotiationClockSeconds').value=String(seconds%60);
+  }
+  set('startNegotiationClock',s.clock.paused?'Régler le chrono':activeClock?'Relancer le chrono':'Démarrer le chrono');
+ }
+ for(const id of ['addTime','removeTime'])$(id).hidden=!v2||(manual&&!negotiation)||!activeClock||ended||suspended;
  $('pauseGame').hidden=!v2||ended||suspended||Boolean(s.clock?.paused);
  $('resumeGame').hidden=!v2||suspended||!s.clock?.paused;
  const canSave=Boolean(s.campaignAdmin||s.manualCouncil);
@@ -440,6 +452,11 @@ function renderV2Controls(s){
 for(const id of ['beginVote','endSitting','resumeSitting','showResults'])$(id).addEventListener('click',()=>command(id));
 $('pauseGame').addEventListener('click',()=>command('pause'));
 $('resumeGame').addEventListener('click',()=>command('resume'));
+$('negotiationClockForm').addEventListener('submit',event=>{
+ event.preventDefault();
+ const seconds=Number($('negotiationClockMinutes').value)*60+Number($('negotiationClockSeconds').value);
+ command('startNegotiationClock',{seconds});
+});
 $('addTime').addEventListener('click',()=>command('adjustTime',{seconds:60}));
 $('removeTime').addEventListener('click',()=>command('adjustTime',{seconds:-60}));
 $('timingForm').addEventListener('submit',event=>{event.preventDefault();command('configureTiming',{timing:{negotiationSeconds:Number($('negotiationSeconds').value),voteSeconds:Number($('voteSeconds').value),resolutionSeconds:Number($('resolutionSeconds').value),autoAdvance:$('autoAdvance').checked},gaugeThresholds:$('gaugeThresholds').value.split(',').map(Number),...(current?.campaign?{presentationSeconds:Number($('presentationSeconds').value)}:{})});});
