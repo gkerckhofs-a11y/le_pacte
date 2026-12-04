@@ -24,14 +24,14 @@ async function screen(app,s,family='A'){
  window.Element.prototype.scrollIntoView=function(){};window.Element.prototype.showModal=function(){this.open=true;this.setAttribute('open','');};window.Element.prototype.close=function(){this.open=false;this.removeAttribute('open');};
  const errors=[],storage=new Map([['pacte-founder-family-'+s.id+'-'+family,'a'.repeat(43)],['pacte-founder-organizer-key','local-key-1234567890123456789012345']]);
  const actor=app==='city'?{role:'public'}:app==='family'?{role:'team',family}:owner;
- const toView=state=>({...narrativeView(state,actor),serverNow:2000});
+ const toView=(state,serverNow=2000)=>({...narrativeView(state,actor),serverNow});
  let data=toView(s);
  const timers=[];const catalog=await foundersCatalogFor({},'host');
  const context=vm.createContext({document,window,DOMParser:window.DOMParser,location:{origin:'http://localhost',pathname:'/founders-'+app+'.html',search:'?session='+s.id+'&family='+family,hash:''},history:{replaceState(){}},sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},URL,URLSearchParams,Image:class{constructor(){return document.createElement('img');}},crypto:webcrypto,performance:{now:()=>0},requestAnimationFrame:fn=>fn(),setInterval:fn=>{timers.push(fn);return {unref(){}};},fetch:async(path,options)=>({ok:true,json:async()=>path==='/api/catalog'?{authMode:'local'}:path==='/api/founders/catalog'?catalog:path==='/api/founders/preview'?foundersPreview(JSON.parse(options.body)):path==='/api/founders/configurations'?{configurations:[]}:path==='/api/founders/sessions'?{sessions:[]}:data}),console:{log(){},error:e=>errors.push(e)}});
  const bundle=await build({entryPoints:['public/founders-'+app+'.js'],bundle:true,write:false,format:'iife',platform:'browser',logLevel:'silent'});
  vm.runInContext(bundle.outputFiles[0].text,context);
  for(let i=0;i<10;i++)await new Promise(r=>setImmediate(r));
- return {document,context,errors,update:async next=>{data=toView(next);await timers.at(-1)();}};
+ return {document,context,errors,update:async (next,serverNow)=>{data=toView(next,serverNow);await timers.at(-1)();}};
 }
 for(const app of ['city','family','regie'])test(`Écran ${app} : quatre jauges, delta visible et épilogue au premier plan`,async()=>{
  const live=await screen(app,state);assert.equal(live.document.querySelectorAll('#gauges .gauge').length,4,live.document.getElementById('notice')?.textContent??'');
@@ -703,5 +703,38 @@ test('Hotspring : le chrono réglable en régie est visible pendant la négociat
   await view.update(game.state);
   assert.equal(get(view,'phaseClock').hidden,true);
  }
+ assert.equal(get(regie,'negotiationClockForm').hidden,true);
+});
+
+test('Chicago : le chrono de négociation s’affiche en régie, sur la projection et sur le terminal',async()=>{
+ const {preview,names}=chicagoSessionPreview(prepareCosaNostra(chicagoCampaign()),[5,5,5,5,5]);
+ const ready=createNarrativeSession(preview,{names,id:'ca'.repeat(12),ownerId:owner.id,code:'CNCHRONO',title:'Chicago',now:1000});
+ const presentation=command(ready,owner,'start');
+ const [regie,city,family]=await Promise.all(['regie','city','family'].map(app=>screen(app,presentation)));
+ const get=(view,id)=>view.document.getElementById(id);
+ const views=[regie,city,family];
+ const updateAll=(state,serverNow)=>Promise.all(views.map(view=>view.update(state,serverNow)));
+ assert.equal(get(regie,'negotiationClockForm').hidden,true);
+ const negotiation=command(presentation,owner,'next');
+ await updateAll(negotiation);
+ assert.equal(get(regie,'negotiationClockForm').hidden,false);
+ for(const view of views)assert.equal(get(view,'phaseClock').hidden,true);
+
+ const running=command(negotiation,owner,'startNegotiationClock',{seconds:90});
+ await updateAll(running);
+ assert.equal(get(city,'phaseClock').closest('#cineControls'),get(city,'cineControls'));
+ for(const view of views){
+  assert.equal(get(view,'phaseClock').hidden,false);
+  assert.match(get(view,'phaseClock').textContent,/01:30/);
+ }
+ assert.equal(get(regie,'removeTime').hidden,false);
+ await updateAll(command(running,owner,'pause'));
+ for(const view of views)assert.match(get(view,'phaseClock').textContent,/01:30.*PAUSE/);
+ const resumed=command(command(running,owner,'pause'),owner,'resume');
+ await updateAll(resumed,resumed.clock.deadline);
+ for(const view of views)assert.match(get(view,'phaseClock').textContent,/00:00.*TEMPS ÉCOULÉ/);
+ assert.equal(get(regie,'beginVote').hidden,false);
+ await updateAll(command(resumed,owner,'beginVote'));
+ for(const view of views)assert.equal(get(view,'phaseClock').hidden,true);
  assert.equal(get(regie,'negotiationClockForm').hidden,true);
 });

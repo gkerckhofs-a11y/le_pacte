@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {prepareCosaNostra} from '../server/cosa-nostra-preparation.ts';
 import {chicagoSessionPreview} from '../server/cosa-nostra-session.ts';
 import {createNarrativeSession,applyNarrativeCommand,narrativeView} from '../src/founders-live.ts';
+import {advanceNarrativeTime} from '../src/founders-v2.ts';
 import {chicagoScores} from '../src/chicago-succession.ts';
 import {fixture} from './helpers/chicago.mjs';
 
@@ -145,6 +146,36 @@ test('Alignement Hotspring : présentation, vote sans chrono et conservation int
  assert.deepEqual(g.s.game,savedGame);
  assert.deepEqual(g.s.offers,savedOffers);
  assert.equal(g.view('B').voteCommitment.choice,'contre');
+});
+
+test('Chicago : compte à rebours facultatif en négociation et ouverture manuelle du vote',()=>{
+ const g=game();
+ g.cmd('start');
+ assert.throws(()=>g.cmd('startNegotiationClock',{seconds:90}),/Ouvrez la négociation/);
+ g.cmd('next');
+ assert.equal(g.view().clock.remainingMs,null);
+ assert.throws(()=>g.cmd('startNegotiationClock',{seconds:90},'A'),/Régie uniquement/);
+ g.cmd('startNegotiationClock',{seconds:90});
+ assert.equal(g.view().clock.deadline,g.s.updatedAt+90000);
+ assert.deepEqual(g.view('A').clock,g.view().clock);
+
+ g.cmd('pause');
+ assert.equal(g.view('A').clock.remainingMs,89999);
+ g.cmd('adjustTime',{seconds:60});
+ g.cmd('resume');
+ assert.equal(g.view().clock.deadline,g.s.updatedAt+149999);
+ const deadline=g.s.clock.deadline;
+ g.cmd('endSitting');
+ const savedTime=deadline-g.s.updatedAt;
+ assert.equal(g.view().clock.remainingMs,null);
+ g.cmd('resumeSitting');
+ assert.equal(g.view().clock.deadline,g.s.updatedAt+savedTime);
+
+ assert.equal(advanceNarrativeTime(g.s,g.s.clock.deadline),g.s);
+ g.cmd('beginVote');
+ assert.equal(g.view().phase,'COUNCIL');
+ assert.equal(g.view().clock.deadline,null);
+ assert.throws(()=>g.cmd('startNegotiationClock',{seconds:90}),/Ouvrez la négociation/);
 });
 
 test('Trajectoires et fortunes ex æquo, et stabilité calculée en lecture seule',()=>{

@@ -67,10 +67,12 @@ export function decorateGauge(bar,label,value,s,{compact=false}={}){
  else label.textContent+=' · '+state.label;
 }
 const clocks=new Map();
+export const usesManualNegotiationClock=s=>s.phase==='NEGOTIATION'&&
+ (s.campaign?.version>=3||Boolean(s.chicago&&s.manualCouncil));
 export function renderPhaseClock(root,s){
  if(!root)return;
  const manual=s.manualCouncil||s.campaign?.version>=3;
- const activeNegotiation=s.campaign?.version>=3&&s.phase==='NEGOTIATION'&&Number.isFinite(s.clock?.remainingMs);
+ const activeNegotiation=usesManualNegotiationClock(s)&&Number.isFinite(s.clock?.remainingMs);
  root.hidden=s.experienceVersion!==2||(manual&&!activeNegotiation);
  if(root.hidden){clocks.delete(root);return;}
  clocks.set(root,{s,started:performance.now()});drawClock(root,clocks.get(root));
@@ -80,7 +82,7 @@ function drawClock(root,{s,started}){
  const remaining=clock.paused?clock.remainingMs:clock.deadline===null?null:clock.deadline-(s.serverNow??s.updatedAt??Date.now())-elapsed;
  const labels={...CAMPAIGN_PHASES,READY:'Préparation',NEGOTIATION:'Négociations en cours',COUNCIL:'Vote',REVEALED:'Résolution',FINISHED:'Partie terminée'};
  const seconds=remaining===null?null:Math.max(0,Math.ceil(remaining/1000));
- const showTime=!clock.paused||s.campaign?.version>=3;
+ const showTime=!clock.paused||usesManualNegotiationClock(s);
  const time=seconds===null||!showTime?'':' — '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
  root.textContent=(labels[s.phase]??s.phase)+time+(clock.paused?' — PAUSE':'')+(seconds===0?' — TEMPS ÉCOULÉ':'');
  root.classList.toggle('time-up',seconds===0);root.classList.toggle('clock-paused',clock.paused);

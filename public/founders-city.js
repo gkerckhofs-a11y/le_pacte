@@ -49,7 +49,7 @@ function drawChicagoScene(s){
   statePanel.id='cineState';votePanel.id='cineVote';
   statePanel.setAttribute('role','group');statePanel.setAttribute('aria-label','Indicateurs de la Commission');
   $('gaugeHeading').remove();
-  $('cineControls').append($('projectionFullscreen'),$('chronicleOpen'));
+  $('cineControls').append($('phaseClock'),$('projectionFullscreen'),$('chronicleOpen'));
   $('chronicleDialog').setAttribute('aria-label','Chronique de la Cosa Nostra');
   $('finalResults').firstElementChild.textContent='Épilogue · La Commission';
   votePanel.insertBefore($('influenceReserve'),$('ballots'));
