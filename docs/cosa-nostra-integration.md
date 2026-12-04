@@ -96,7 +96,7 @@ La PR cible la branche de publication. Sa fusion déclencherait le workflow de p
 
 ## Alignement sur Hotspring V1.2
 
-Le Conseil de Chicago V3 suit le protocole commun. La régie présente le dilemme, ouvre la négociation, ouvre le vote, puis passe à la suite après la résolution. Les chronos restent désactivés. La séance peut être sauvegardée et reprise avec son vote, ses mises et ses accords. Le bilan intermédiaire est privé en régie.
+Le Conseil de Chicago V3 suit le protocole commun. La régie présente le dilemme, ouvre la négociation, ouvre le vote, puis passe à la suite après la résolution. Pendant la négociation, la régie peut lancer un compte à rebours. La projection et les terminaux des familles affichent le même temps restant. À zéro, l’animateur ouvre le vote manuellement. La séance peut être sauvegardée et reprise avec son temps restant, son vote, ses mises et ses accords. Le bilan intermédiaire est privé en régie.
 
 Comme dans Hotspring V1.2, la part de récupération est calculée sur la réserve disponible avant la clôture. Les mises gagnantes alimentent ensuite la réserve du Conseil suivant. L’abstention de rôle est exclue du partage. Les fiches QR et leurs rappels emploient le même gabarit d’impression, avec les appellations et la finale de Chicago.
 

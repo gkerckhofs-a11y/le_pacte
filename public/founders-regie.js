@@ -5,7 +5,7 @@ import {renderSuccession,showChicagoRanking,chicagoPhase,chicagoImage} from './c
 import {isHotspring,isCurrentChicago,isCurrentHotspring,narrativeRegie} from './founders-univers.js';
 import {rememberAccess} from './founders-workspace.js';
 import {CAMPAIGN_PHASES,renderHotspringStage,renderTendencies,renderCampaignAdmin,renderCampaignActions,hotspringWinners,renderCampaignRanking} from './founders-hotspring.js';
-import {decorateGauge,formatGaugeNumber,renderPhaseClock,renderChicagoChoices,renderChicagoGauges,voteTotals,appendGaugeDelta} from './founders-live-ui.js';
+import {decorateGauge,formatGaugeNumber,renderPhaseClock,usesManualNegotiationClock,renderChicagoChoices,renderChicagoGauges,voteTotals,appendGaugeDelta} from './founders-live-ui.js';
 import {mountPrintKit} from './founders-print.js';
 import {renderCouncilMonitor} from './founders-council-monitor.js';
 import {councilGuidance,startCouncil,organizerError,validNarrativeSession} from './founders-regie-flow.js';
@@ -411,7 +411,7 @@ function renderV2Controls(s){
  set('v2ControlsTitle',manual?'Réglages':'Chronos et réglages');
  $('timingForm').hidden=manual||Boolean(s.chicago);
  const ended=['EPILOGUE','FINISHED','SUCCESSION'].includes(s.phase),suspended=s.phase==='SUSPENDED',v2=s.experienceVersion===2;
- const negotiation=manual&&s.campaign?.version>=3&&s.phase==='NEGOTIATION';
+ const negotiation=usesManualNegotiationClock(s);
  const activeClock=Number.isFinite(s.clock?.remainingMs);
  const clockForm=$('negotiationClockForm');
  clockForm.hidden=!negotiation;

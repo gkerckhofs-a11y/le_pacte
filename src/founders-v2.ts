@@ -11,7 +11,7 @@ export const TIMING_V2={negotiationSeconds:480,voteSeconds:180,resolutionSeconds
 const check=(ok,m)=>{if(!ok)throw new Error(m);};
 export const isV2=s=>s.experienceVersion===2;
 export const usesManualCouncil=s=>isManualHotspring(s)||hasChicagoSuccession(s);
-export const usesManualNegotiationClock=s=>isManualHotspring(s)&&s.phase==='NEGOTIATION';
+export const usesManualNegotiationClock=s=>s.phase==='NEGOTIATION'&&usesManualCouncil(s);
 export function validateTiming(t){
  check(t&&typeof t==='object'&&!Array.isArray(t)&&Object.keys(t).every(k=>Object.hasOwn(TIMING_V2,k)),'Paramétrage des chronos invalide');
  for(const k of ['negotiationSeconds','voteSeconds','resolutionSeconds'])check(Number.isSafeInteger(t[k])&&t[k]>=5&&t[k]<=7200,'Durée : de 5 à 7200 secondes');
