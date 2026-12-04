@@ -1,6 +1,6 @@
 import {finalCommands,chicagoCommand,chicagoFinalView,chicagoScores} from './chicago-succession.ts';
 import {isChicago,chicagoAmbition,chicagoObjectiveCopy,hasChicagoSuccession,chicagoCityIndicators,chicagoIndicatorLabels} from './founders-chicago.ts';
-import {isV2,GOALS_V2,TIMING_V2,validateTiming,validateThresholds,usesManualCouncil,setPhaseClock,presentDilemma,beginNegotiation,beginVote,revealResolution,nextV2,finishV2,continueHotspring,suspendSitting,resumeSitting,revealHotspringResults} from './founders-v2.ts';
+import {isV2,GOALS_V2,TIMING_V2,validateTiming,validateThresholds,usesManualCouncil,usesManualNegotiationClock,setPhaseClock,presentDilemma,beginNegotiation,beginVote,revealResolution,nextV2,finishV2,continueHotspring,suspendSitting,resumeSitting,revealHotspringResults} from './founders-v2.ts';
 import {isHotspring,createHotspringState,campaignDilemma,campaignFamily,campaignOrganizer,campaignPresentation,hotspringSupports,crisisCandidates,hotspringCityIndicators,hotspringOutcome,HOTSPRING_INDICATORS} from './founders-hotspring.ts';
 import {DEFAULT_TEAM_COLORS,DEFAULT_TEAM_NAMES,teamColor} from '../public/founders-identity.js';
 import {isHybrid,narrativeReserve,chooseNarrativeNext,narrativeEpilogue} from './founders-progression.ts';
@@ -169,7 +169,7 @@ export function applyNarrativeCommand(input,actor,command,now){
  }
  check(!s.succession,'Les Conseils sont figés pour la succession.');
  const manual=usesManualCouncil(s);
- check(!s.clock?.paused||['pause','resume','configureTiming','adjustTime','correctResource','correctCity','finish','endSitting'].includes(kind),'Partie en pause');
+ check(!s.clock?.paused||['pause','resume','configureTiming','startNegotiationClock','adjustTime','correctResource','correctCity','finish','endSitting'].includes(kind),'Partie en pause');
  check(s.phase!=='SUSPENDED'||['resumeSitting','finish'].includes(kind),'Séance sauvegardée');
  const org=()=>check(actor.role==='organizer'||actor.role==='facilitator','Régie uniquement');
  const team=()=>check(actor.role==='team','Porte-parole uniquement');
@@ -280,15 +280,28 @@ export function applyNarrativeCommand(input,actor,command,now){
     s.campaign.presentationSeconds=data.presentationSeconds;
    }
    break;
+  case 'startNegotiationClock':
+   org();check(usesManualNegotiationClock(s),'Ouvrez la négociation pour régler son compte à rebours');
+   check(Number.isSafeInteger(data.seconds)&&data.seconds>=5&&data.seconds<=7200,'Négociation : de 5 à 7200 secondes');
+   s.timing.negotiationSeconds=data.seconds;
+   s.clock.remainingMs=data.seconds*1000;
+   s.clock.deadline=s.clock.paused?null:now+s.clock.remainingMs;
+   break;
   case 'pause':
    org();check(isV2(s)&&s.phase!=='FINISHED'&&!s.clock.paused,'Pause indisponible');
    s.clock.remainingMs=s.clock.deadline===null?null:Math.max(0,s.clock.deadline-now);s.clock.deadline=null;s.clock.paused=true;break;
   case 'resume':
-   org();check(isV2(s)&&s.clock.paused,'La partie n’est pas en pause');s.clock.paused=false;s.clock.deadline=manual||s.clock.remainingMs===null?null:now+s.clock.remainingMs;break;
-  case 'adjustTime':
-   org();check(isV2(s)&&!manual&&Number.isInteger(data.seconds)&&Math.abs(data.seconds)<=3600&&s.clock.remainingMs!==null,'Ajustement de chrono invalide');
-   if(s.clock.paused)s.clock.remainingMs=Math.max(0,s.clock.remainingMs+data.seconds*1000);
-   else {s.clock.deadline=Math.max(now,s.clock.deadline+data.seconds*1000);s.clock.remainingMs=Math.max(0,s.clock.deadline-now);}break;
+   org();check(isV2(s)&&s.clock.paused,'La partie n’est pas en pause');s.clock.paused=false;s.clock.deadline=(manual&&!usesManualNegotiationClock(s))||s.clock.remainingMs===null?null:now+s.clock.remainingMs;break;
+  case 'adjustTime': {
+   org();
+   const negotiation=usesManualNegotiationClock(s);
+   check(isV2(s)&&(!manual||negotiation)&&Number.isInteger(data.seconds)&&Math.abs(data.seconds)<=3600&&s.clock.remainingMs!==null,'Ajustement de chrono invalide');
+   const clock=s.clock,remaining=clock.paused?clock.remainingMs:clock.deadline-now;
+   const adjusted=Math.max(0,(negotiation?Math.max(0,remaining):remaining)+data.seconds*1000);
+   clock.remainingMs=negotiation?Math.min(7200000,adjusted):adjusted;
+   if(!clock.paused)clock.deadline=now+clock.remainingMs;
+   break;
+  }
   case 'correctResource': {
    org();check(isV2(s)&&!['EPILOGUE','FINISHED'].includes(s.phase)&&s.clock.paused,'Corrigez les ressources pendant une pause, avant l’épilogue');
    check(activeFounders(s.game).includes(data.family)&&['power','dollars'].includes(data.resource)&&Number.isSafeInteger(data.value)&&data.value>=0&&data.value<=100000,'Correction invalide');
@@ -388,7 +401,7 @@ function narrativeAudienceView(s,privateAudience){
  // No secrets, unrevealed outcomes, future branches, or source Sheets IDs.
  return {
   kind:s.kind,id:s.id,code:s.code,title:s.title,phase:s.phase,revision:s.revision,
-  ...(isV2(s)?{experienceVersion:2,manualCouncil,timing:manualCouncil?{...s.timing,autoAdvance:false}:copy(s.timing),clock:manualCouncil?{...s.clock,deadline:null,remainingMs:null}:copy(s.clock),gaugeThresholds:copy(s.gaugeThresholds)}:{}),
+  ...(isV2(s)?{experienceVersion:2,manualCouncil,timing:manualCouncil?{...s.timing,autoAdvance:false}:copy(s.timing),clock:manualCouncil&&!usesManualNegotiationClock(s)?{...s.clock,deadline:null,remainingMs:null}:copy(s.clock),gaugeThresholds:copy(s.gaugeThresholds)}:{}),
   ...(hasChicagoSuccession(s)?{succession:chicagoFinalView(s)}:{}),
   ...(isChicago(s)?{chicago:true,gaugeMaximum:s.game.cityMaximum}:{}),
   ...(isHotspring(s)?{campaign:campaignPresentation(s,privateAudience)}:{}),

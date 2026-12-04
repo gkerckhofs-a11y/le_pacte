@@ -28,6 +28,10 @@ Dans le cadre « Pause et fin de partie », « Sauvegarder et suspendre la séan
 - En qualification des chartes, une égalité au seuil des deux premières places ouvre un vote simple entre les chartes ex æquo. Le moteur actuel ne fournit pas de registre de Prestige public pour le départage prévu sous le Conseil des Fondateurs. Le test utilise le tour supplémentaire.
 - Le total sur 18 points se compose de deux points au maximum par chapitre clôturé, deux pour la trajectoire, trois pour l’héritage si la charte a été choisie et trois pour le classement des fortunes finales. Les rangs 1, 2 et 3 valent respectivement 3, 2 et 1 point. Deux fortunes égales occupent le même rang et les rangs suivants tiennent compte du nombre de familles devant elles. Les familles à égalité au total le plus élevé partagent la victoire.
 
+## Compte à rebours de négociation
+
+En V1.2, réglez les minutes et les secondes dans « Animer la partie » une fois la négociation ouverte. Démarrez ou relancez le chrono à la durée indiquée et ajustez-le en cours de route par paliers d’une minute. Le compte à rebours s’affiche en régie, sur la projection et sur les terminaux. Mettre la partie en pause ou sauvegarder la séance conserve le temps restant. La régie décide quand ouvrir le vote, y compris si le compte à rebours a expiré.
+
 ## Projection et revue des visuels
 
 Pendant le Conseil, la projection montre la scène du dilemme à gauche et la proposition à droite. Lors de la révélation, la scène et la décision adoptées occupent ces mêmes emplacements. Au bilan, le Conseil découvre une illustration complète de la ville correspondant à son stade de croissance et aux décisions de la partie. Le MJ ouvre le chapitre suivant depuis la régie.

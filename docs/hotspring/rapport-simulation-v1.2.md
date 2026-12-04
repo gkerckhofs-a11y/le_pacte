@@ -4,7 +4,7 @@
 
 Le deuxième rang fixe le seuil. Toutes les jauges à ce niveau ou au-dessus obtiennent les deux points. Si deux jauges ou davantage occupent déjà la tête, elles occupent les deux premières places. À 8/8/8/5/4 seules les trois jauges à 8 réussissent. À 8/7/7/5/4 les deux jauges à 7 partagent le deuxième rang. À 5/5/5/5/5 les cinq réussissent.
 
-Les parties V1.0 et V1.1 gardent leur barème et leur chronomètre. Le catalogue utilise la V1.2 par défaut pour une nouvelle session Hotspring. La V1.2 démarre avec cinq jauges à 5, conserve les effets de la V1.1 et calcule la Stabilité après plafonnement. [Matrice des 64 résultats et des six chartes](matrice-indicateurs-v1.2.md).
+Les parties V1.0 et V1.1 gardent leur barème et leur chronomètre. Le catalogue utilise la V1.2 par défaut pour une nouvelle session Hotspring. La V1.2 démarre avec cinq jauges à 5 et calcule la Stabilité après plafonnement. Depuis cette recette, trois dilemmes ont reçu des effets supplémentaires de Démographie pour les nouvelles parties. [Matrice des 64 résultats et des six chartes](matrice-indicateurs-v1.2.md).
 
 ## Simulation reproductible
 

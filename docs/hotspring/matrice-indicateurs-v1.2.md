@@ -1,6 +1,6 @@
 # Hotspring V1.2 · Matrice de recalibrage
 
-La V1.2 reconduit les 64 résultats et les six chartes audités en V1.1. Les variantes et interludes gardent leur traitement. La dernière colonne indique la moyenne avant et après un résultat de base, avec les cinq jauges à 5 au départ et avant tout effet contextuel. Les décisions et la justification de chaque transfert vers le Bien-être figurent dans la [matrice V1.1](matrice-indicateurs-v1.1.md).
+La V1.2 reprend les résultats et les chartes audités en V1.1. La rue coupe-feu, le comptoir commun et le relais territorial ajoutent des variations de Démographie aux nouvelles parties. Les variantes et interludes gardent leur traitement. La dernière colonne indique la moyenne avant et après un résultat de base, avec les cinq jauges à 5 au départ et avant tout effet contextuel. Les décisions et la justification de chaque transfert vers le Bien-être figurent dans la [matrice V1.1](matrice-indicateurs-v1.1.md).
 
 | Fiche | Dilemme | Option | Effets de base V1.2 | Stabilité depuis 5,0 |
 |---|---|---|---|---:|
@@ -19,15 +19,15 @@ La V1.2 reconduit les 64 résultats et les six chartes audités en V1.1. Les var
 | D07 | Un médecin à demeure | POUR | Économie −1, Bien-être +2, Démographie +1 | 5,4 |
 | D07 | Un médecin à demeure | CONTRE | Économie +1, Bien-être −1 | 5,0 |
 | D08 | La rue coupe-feu | POUR | Économie −1, Sécurité +2, Bien-être +1 | 5,4 |
-| D08 | La rue coupe-feu | CONTRE | Économie +1, Sécurité −1 | 5,0 |
+| D08 | La rue coupe-feu | CONTRE | Économie +1, Sécurité −1, Démographie +1 | 5,2 |
 | D09 | L’accord de la rivière | POUR | Économie −1, Écologie +2, Sécurité +1 | 5,4 |
 | D09 | L’accord de la rivière | CONTRE | Économie +1, Écologie −1 | 5,0 |
 | D10 | Le passage des troupeaux | POUR | Économie +2, Écologie −2, Sécurité −1 | 4,8 |
 | D10 | Le passage des troupeaux | CONTRE | Économie −1, Écologie +1, Sécurité +1 | 5,2 |
-| D11 | Le comptoir de la vallée | POUR | Économie +1, Sécurité +1, Bien-être +1 | 5,6 |
+| D11 | Le comptoir de la vallée | POUR | Économie +1, Sécurité +1, Bien-être +1, Démographie +1 | 5,8 |
 | D11 | Le comptoir de la vallée | CONTRE | Économie +2, Sécurité −1, Bien-être −1 | 5,0 |
-| D12 | La route du territoire | POUR | Économie +2, Sécurité +2, Écologie −1 | 5,6 |
-| D12 | La route du territoire | CONTRE | Économie −1, Sécurité −1, Écologie +1 | 4,8 |
+| D12 | La route du territoire | POUR | Économie +2, Sécurité +2, Écologie −1, Démographie +1 | 5,8 |
+| D12 | La route du territoire | CONTRE | Économie −1, Sécurité −1, Écologie +1, Démographie −1 | 4,6 |
 | D13 | Les piquets interdits | POUR | Économie −1, Démographie −1, Sécurité +1 | 4,8 |
 | D13 | Les piquets interdits | CONTRE | Économie +1, Démographie +2, Sécurité −1 | 5,4 |
 | D14A | L’hiver des réserves | POUR | Économie −1, Sécurité +1, Bien-être +2 | 5,4 |

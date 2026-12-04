@@ -11,6 +11,7 @@ export const TIMING_V2={negotiationSeconds:480,voteSeconds:180,resolutionSeconds
 const check=(ok,m)=>{if(!ok)throw new Error(m);};
 export const isV2=s=>s.experienceVersion===2;
 export const usesManualCouncil=s=>isManualHotspring(s)||hasChicagoSuccession(s);
+export const usesManualNegotiationClock=s=>isManualHotspring(s)&&s.phase==='NEGOTIATION';
 export function validateTiming(t){
  check(t&&typeof t==='object'&&!Array.isArray(t)&&Object.keys(t).every(k=>Object.hasOwn(TIMING_V2,k)),'Paramétrage des chronos invalide');
  for(const k of ['negotiationSeconds','voteSeconds','resolutionSeconds'])check(Number.isSafeInteger(t[k])&&t[k]>=5&&t[k]<=7200,'Durée : de 5 à 7200 secondes');
@@ -105,7 +106,7 @@ export function suspendSitting(s,now){
  check(!['READY','FINISHED','EPILOGUE','SUSPENDED','SUCCESSION'].includes(s.phase),'Fin de séance indisponible');
  const storage=s.campaign??s;
  const clock=structuredClone(s.clock);
- if(usesManualCouncil(s))clock.remainingMs=null;
+ if(usesManualCouncil(s)&&!usesManualNegotiationClock(s))clock.remainingMs=null;
  else if(clock.deadline!==null)clock.remainingMs=Math.max(0,clock.deadline-now);
  clock.deadline=null;
  storage.suspension={phase:s.phase,clock};

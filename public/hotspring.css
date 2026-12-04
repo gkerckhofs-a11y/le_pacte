@@ -268,3 +268,9 @@
 }
 .cinema-stability-label{display:block;color:#ead3ab;font-size:clamp(10px,.87vw,34px);line-height:1.04;margin-top:.25em}
 .campaign-hotspring #townCouncilFinance:has(.projection-reserve[hidden]){grid-template-rows:minmax(0,1fr)}
+
+.campaign-hotspring #negotiationClockForm{margin-top:.7rem}
+.campaign-hotspring #negotiationClockForm .row{align-items:end}
+.campaign-hotspring #negotiationClockForm input{width:7ch}
+.campaign-hotspring.projection-dashboard #phaseClock.time-up{color:#fff2de;background:#782626}
+.campaign-hotspring.projection-dashboard #phaseClock.clock-paused{color:#fff2de;background:#4c465b}

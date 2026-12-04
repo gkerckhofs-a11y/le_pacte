@@ -679,3 +679,29 @@ test('Bilan Hotspring : portrait du chapitre, six jauges et secours du même sta
  assert.equal(get('cityCinema').hidden,true);
  assert.equal(get('cinemaTools').hidden,true);
 });
+
+test('Hotspring : le chrono réglable en régie est visible pendant la négociation',async()=>{
+ const game=newCampaign({scenarioVersion:'1.2.0',ownerId:owner.id});
+ for(const kind of ['start','next','next'])game.command(kind,{},owner);
+ const [regie,city,family]=await Promise.all(['regie','city','family'].map(app=>screen(app,game.state)));
+ const get=(view,id)=>view.document.getElementById(id);
+ assert.equal(get(regie,'negotiationClockForm').hidden,false);
+ assert.equal(get(regie,'startNegotiationClock').textContent,'Démarrer le chrono');
+ for(const view of [regie,city,family])assert.equal(get(view,'phaseClock').hidden,true);
+ game.command('startNegotiationClock',{seconds:90},owner,2000);
+ for(const view of [regie,city,family]){
+  await view.update(game.state);
+  assert.equal(get(view,'phaseClock').hidden,false);
+  assert.match(get(view,'phaseClock').textContent,/01:30/);
+ }
+ assert.equal(get(regie,'negotiationClockMinutes').value,'1');
+ assert.equal(get(regie,'negotiationClockSeconds').value,'30');
+ assert.equal(get(regie,'startNegotiationClock').textContent,'Relancer le chrono');
+ assert.equal(get(regie,'addTime').hidden,false);
+ game.command('beginVote',{},owner);
+ for(const view of [regie,city,family]){
+  await view.update(game.state);
+  assert.equal(get(view,'phaseClock').hidden,true);
+ }
+ assert.equal(get(regie,'negotiationClockForm').hidden,true);
+});

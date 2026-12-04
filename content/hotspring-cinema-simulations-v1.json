@@ -304,7 +304,7 @@
           "economie": 10,
           "ecologie": 4,
           "securite": 3,
-          "demographie": 7,
+          "demographie": 8,
           "bien_etre": 4
         },
         "markers": [
@@ -614,7 +614,7 @@
           "economie": 8,
           "ecologie": 7,
           "securite": 9,
-          "demographie": 8,
+          "demographie": 9,
           "bien_etre": 8
         },
         "markers": [
