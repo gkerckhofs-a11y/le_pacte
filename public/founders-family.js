@@ -272,7 +272,12 @@ function render(data){
  gauge(data);offers(data);renderOfferDialog(data);
  if(data.phase==='FINISHED'){const board=$('boardPanel');board.prepend($('familyEpilogue'));board.prepend($('personalResult'));if(finishing){selectTab(0);$(data.chicago?'familyEpilogue':'personalResult').scrollIntoView({block:'start'});}}
  $('familyEpilogue').hidden=!data.narrativeEnding||Boolean(data.campaign);$('familyEpilogue').replaceChildren();
- if(data.narrativeEnding&&!data.campaign){const h=document.createElement('h2');h.textContent=data.narrativeEnding.title;$('familyEpilogue').append(h);for(const t of data.narrativeEnding.paragraphs){const p=document.createElement('p');p.textContent=t;$('familyEpilogue').append(p);}}
+ if(data.narrativeEnding&&!data.campaign){
+  if(data.commissionImage){
+   const image=document.createElement('img');image.className='commission-art';
+   chicagoImage(image,data.commissionImage);$('familyEpilogue').append(image);
+  }
+  const h=document.createElement('h2');h.textContent=data.narrativeEnding.title;$('familyEpilogue').append(h);for(const t of data.narrativeEnding.paragraphs){const p=document.createElement('p');p.textContent=t;$('familyEpilogue').append(p);}}
 }
 function renderOfferDialog(data,requestedId){
  const dialog=$('offerDialog');

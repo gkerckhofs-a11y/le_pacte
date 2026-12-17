@@ -62,16 +62,22 @@ function drawChicagoScene(s){
  const chapter=s.dilemma?.chapter??Number(s.reveal?.id?.split('_')[1]);
  const chapterTitle=chapterNames[chapter-1]?'Chapitre '+chapter+' · '+chapterNames[chapter-1]:'';
  const waiting=s.phase==='READY';
- const art=s.reveal?s.reveal.visual:s.dilemma?.image;
- const src=waiting||!record?'/assets/chicago/v3/chicago.webp':art?.url;
- text('cineMissing',s.reveal?'Illustration du résultat indisponible':record?'Illustration du dilemme indisponible':'La Commission');
+ const art=s.commissionImage??(s.reveal?s.reveal.visual:s.dilemma?.image);
+ document.body.classList.toggle('commission-result',Boolean(s.finalResults));
+ if(s.finalResults){
+  const rail=$('cineRail');
+  $('cineState').hidden=true;
+  rail.insertBefore($('finalRanking'),$('cineControls'));
+ }
+ const src=waiting||(!record&&!s.commissionImage)?'/assets/chicago/v3/chicago.webp':art?.url;
+ text('cineMissing',s.commissionImage?.alt??(s.reveal?'Illustration du résultat indisponible':record?'Illustration du dilemme indisponible':'La Commission'));
  if((src??'')!==img.dataset.scene){
   img.dataset.scene=src??'';
   img.hidden=!src;$('cineMissing').hidden=Boolean(src);
   if(src){
    img.alt=art?.alt??'Chicago, 1931';
    img.onload=()=>{
-    if(s.reveal&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if((s.reveal||s.finalResults)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
      img.animate([{opacity:0},{opacity:1}],{duration:500});
    };
    img.src=src;
@@ -274,7 +280,11 @@ function render(s){
  }
  $('legacyScoreExplanation').hidden=Boolean(s.campaign||s.chicago);
  if(s.succession&&s.finalResults){
-  text('winnerTitle',s.narrativeEnding.title);showChicagoRanking($('finalRanking'),s);$('narrativeEnding').open=true;
+  text('winnerTitle',s.narrativeEnding.title);
+  showChicagoRanking($('finalRanking'),s);
+  $('narrativeEnding').open=true;
+  $('endingText').querySelector('h3').hidden=true;
+  $('narrativeEnding').querySelector('summary').textContent='Épilogue de la famille';
  }else if(s.campaign&&results){
   drawHotspringPodium(s,results);
  }else if(s.finalResults){

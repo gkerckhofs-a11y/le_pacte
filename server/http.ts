@@ -1,5 +1,5 @@
 import {chicagoSessionPreview} from './cosa-nostra-session.ts';
-import {prepareCosaNostra} from './cosa-nostra-preparation.ts';
+import {prepareCosaNostra,chicagoPlan} from './cosa-nostra-preparation.ts';
 import qrcode from 'qrcode-generator';
 import {checkedDilemmaDraft} from './hotspring-dilemma-drafts.ts';
 import {checkedConfiguration} from './founders-configurations.ts';
@@ -166,11 +166,12 @@ export function createGameServer(store:StorePort,organizerToken:string,clock=()=
 
    if(path==='/api/founders/cosa-nostra/preparation'){
     const actor=await requireOrg(req);
+    const plan=value=>url.searchParams.get('edition')==='1'?chicagoPlan(value):value;
     const previous=await store.narrative.getCosaNostraPreparation(actor.id);
     if(req.method==='GET'){
      const preparation=previous?.campaign?.metadata?.vote_format==='POUR_CONTRE'?{...previous,...prepareCosaNostra(previous.campaign,previous.crisisIds)}:null;
      if(previous&&!preparation){json(200,{preparation:null,legacyRevision:previous.revision});return;}
-     json(200,{preparation});return;
+     json(200,{preparation:plan(preparation)});return;
     }
     if(req.method==='PUT'){
      const input=await body(req,200_000);
@@ -183,7 +184,7 @@ export function createGameServer(store:StorePort,organizerToken:string,clock=()=
      if(Object.hasOwn(input,'ballots'))throw new Error('Les issues POUR/CONTRE sont fixées dans la campagne V3.');
      const prepared=importing?prepareCosaNostra(input.campaign):prepareCosaNostra(previous.campaign,input.crisisIds);
      try{
-      json(200,{preparation:await store.narrative.saveCosaNostraPreparation(actor.id,prepared,input.revision)});
+      json(200,{preparation:plan(await store.narrative.saveCosaNostraPreparation(actor.id,prepared,input.revision))});
      }catch(error){
       if(error.message!=='La préparation a changé. Rechargez la page.')throw error;
       json(409,{error:error.message});
@@ -199,7 +200,7 @@ export function createGameServer(store:StorePort,organizerToken:string,clock=()=
     if(!stored)throw new Error('Importez la campagne avant de créer une répétition.');
     if(input?.revision!==stored.revision){json(409,{error:'La préparation a changé. Rechargez la page.'});return;}
     const preparation=prepareCosaNostra(stored.campaign,stored.crisisIds);
-    const {preview,names}=chicagoSessionPreview(preparation,input.members);
+    const {preview,names}=chicagoSessionPreview(preparation,input.members,input.crisisMode);
     const created=await store.narrative.create({ownerId:actor.id,preview,names,code:input.code,title:input.title,rehearsal:input.rehearsal===true,now,
      timing:{negotiationSeconds:480,voteSeconds:180,resolutionSeconds:20,autoAdvance:false}});
     json(201,created);return;

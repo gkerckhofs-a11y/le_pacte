@@ -22,6 +22,11 @@ export function renderSuccession(root,s,role,command) {
  root.hidden=!f||s.phase==='SUSPENDED'||(available&&role!=='organizer')||(done&&role!=='organizer');
  root.replaceChildren();
  if(root.hidden)return;
+ if(s.commissionImage&&role!=='public'&&!(role==='team'&&done)){
+  const image=add(root,'img','');
+  image.className='commission-art';
+  chicagoImage(image,s.commissionImage);
+ }
  if(role==='organizer'&&['available','requested'].includes(f.stage)){
   const request = mode => {
    const interrupt=mode==='interrupt';
@@ -75,7 +80,7 @@ export function showChicagoRanking(root,s){
   const line=add(root,'div','');line.className='card';
   add(line,'strong',(i+1)+'. '+name(s,row.family)+' · '+row.total+' points');
   add(line,'p',row.ambition?row.ambition+' · '+row.indicator+' · objectifs '+row.small+' + '+row.medium+' + '+row.major+
-   ' · fortune '+(row.wealth??0)+' pts · '+row.support+' soutien(s) × 2':row.support+' soutien(s) au premier tour');
+   ' · fortune '+(row.wealth??0)+' pts · '+row.support+' soutien(s) × 2':row.support+(row.support>1?' soutiens':' soutien')+' au premier tour');
  }
  add(root,'p',s.finalResults.reason);
 }

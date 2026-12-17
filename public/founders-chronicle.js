@@ -56,6 +56,9 @@ export function renderChronicle(root,view){
   el('p','chronicle-decision',(chapter.winner==='pour'?'Adopté : ':'Alternative retenue : ')+chapter.decisionLabel),
   el('p','small muted','Vote révélé · '+chapter.yes+' Influence POUR / '+chapter.no+' CONTRE'),
   el('p','chronicle-narration',expanded?chapter.narration:chapter.summary));
+ if(expanded&&view.chicago&&view.history[chapter.number-1]?.callback){
+  body.insertBefore(el('p','chronicle-callback',view.history[chapter.number-1].callback),body.querySelector('.chronicle-narration'));
+ }
  if(view.succession)body.append(el('h3','','Conséquences pour la Cosa Nostra'));
  const list=el('ul','chronicle-changes');
  for(const c of chapter.changes)list.append(el('li','',chronicleChangeText(c,view.skin.labels.resources[c.indicator]??c.indicator,view.gaugeMaximum??10)));

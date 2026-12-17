@@ -1,3 +1,4 @@
+import {nextChicagoScene} from './chicago-story.ts';
 import {checkpointChicago,freezeChicago} from './chicago-succession.ts';
 import {isChicago,hasChicagoSuccession} from './founders-chicago.ts';
 import {openFoundersDilemma,applyFoundersCityEffects,activeFounders} from './founders.ts';
@@ -47,6 +48,12 @@ export function revealResolution(s,now){
  if(hasChicagoSuccession(s))s.lastReveal.visual=structuredClone(outcome.chronicle.image);
  if(campaign)Object.assign(s.lastReveal,{chapter:d.chapter,visual:outcome.visual});
  s.revealedHistory.push({...structuredClone(s.lastReveal),city:cityIndicators(s.game.city)});s.phase='REVEALED';setPhaseClock(s,now);
+ if(hasChicagoSuccession(s)&&s.scenario.chicago.story){
+  const record=s.revealedHistory.at(-1);
+  if(d.callback)record.callback=d.callback;
+  // Resolve once, after the vote. The saved session owns the next scene.
+  s.lastReveal.nextId=record.nextId=s.chicagoRequest?null:nextChicagoScene(s);
+ }
  if(hasChicagoSuccession(s)){delete s.chicagoCheckpoint;if(s.chicagoRequest)freezeChicago(s,now);}
 }
 export function finishV2(s,now){

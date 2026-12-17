@@ -103,3 +103,29 @@ Comme dans Hotspring V1.2, la part de récupération est calculée sur la réser
 Le classement des deux meilleures jauges, avec égalités incluses, remplace le seuil de 60 de la recette initiale. Chicago conserve ses trois points de trajectoire. La fortune est classée par le même calcul que Hotspring (3, 2, 1, puis 0, avec rangs partagés et sautés). Les ambitions (10), la fortune (3) et le premier scrutin secret (8) donnent un maximum de 21. La Stabilité est la moyenne des cinq jauges. L’organisateur voit les calculs et chaque famille reçoit son propre détail final. La projection affiche le classement et les soutiens agrégés.
 
 Les scores déjà figés au début d’une ancienne succession gardent leur barème d’origine. Les simulations ci-dessus décrivent la recette initiale au seuil de 60. Les visuels dédiés disponibles s’inscrivent dans la chronique de Chicago; les scènes qui n’ont pas encore d’illustration dédiée utilisent le panorama de repli.
+
+## Crises de Chicago et proclamation · 17 décembre 2026
+
+Dans **Nouvelle partie**, le menu **Choix des crises** s’applique aussi à la régie de test.
+
+- **Selon les décisions des familles** conserve le nombre de crises coché par chapitre. Le moteur privilégie les conséquences des votes acquis et départage les parcours équivalents selon les cases cochées. Avec deux crises au chapitre I, Le fauteuil vide ouvre la séance. Avec une seule, on commence chez Nino et la crise suit les trois pivots.
+- **Selon la sélection de la régie** garde exactement les scènes cochées. Une sélection personnalisée active ce mode par défaut. Les deux modes reprennent les choix précédents dans les textes de présentation. Le prochain titre est réservé à la régie.
+- La première option est présélectionnée pour le parcours standard. Les quinze pivots sont conservés sur tout parcours complet. Une succession anticipée conserve le calcul habituel des occasions communes.
+
+Exemples de liens possibles. Si le Conseil refuse les garanties des dockers, le silence des quais pèse sur la disparition de la valise. Si le registre reste aux archives communes, le Chronicle peut citer des intermédiaires. Si les trois clés sont confiées à trois gardiens, leur réunion peut dévoiler le livre noir. Le récit ne cite que les décisions réellement résolues. Le choix du chapitre est figé au premier emplacement de crise et conservé dans la sauvegarde.
+
+### Équilibre des jauges
+
+Chaque Conseil engage trois jauges avec deux directions opposées. Un pivot fait varier de 6 points sa jauge principale et de 4 points les deux autres. Une crise fait varier les trois de 4 points. Les jauges restent bornées entre 0 et 100. La Stabilité, la réserve d’Influence, les accords, les mises, les objectifs et le score final conservent leurs règles.
+
+Une occasion signifie que POUR et CONTRE peuvent changer différemment la valeur de la jauge, même aux bornes. Le gain personnel dépend du vote effectif. Les 15 pivots offrent 9 occasions à chaque famille. La sélection fixe initiale en offre 15 sur 25. Le mode dynamique limite à deux l’écart entre les nombres d’occasions des familles sur un parcours complet. Les 7 sélections par chapitre (aucune, trois choix simples et trois paires) donnent 16 807 parcours fixes. Chaque fenêtre de quatre Conseils touche les cinq jauges.
+
+### Succession
+
+L’urne reste projetée pendant les négociations finales, le vote, le départage et le résultat scellé. La proclamation sélectionne le portrait lié à la famille d’origine du gagnant, même si les joueurs ont changé son nom. Les écrans famille et régie reçoivent le même visuel. Le contrôle de publication compare les six fichiers WebP servis aux sources.
+
+### Compatibilité et tests
+
+Les sauvegardes existantes gardent leurs effets et leur parcours. Aucun réimport requis pour la campagne binaire du 20 novembre 2026. La régie vérifie les identifiants, les types, les titres et les affectations des pivots. Une autre campagne reste sur ses propres règles. Le fichier privé reste inchangé. Le paramètre de lecture `edition=1` donne à la régie la prévisualisation rééquilibrée. Les clients antérieurs sans `crisisMode` conservent le contrat d’origine.
+
+Lancer `node --test test/chicago-story.test.mjs` pour les contrôles exhaustifs, les parcours et les six scènes. Définir `COSA_NOSTRA_TEST_CAMPAIGN` avec le chemin du JSON privé pour les deux parcours complémentaires en conditions de session.
