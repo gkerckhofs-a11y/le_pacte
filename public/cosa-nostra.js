@@ -1,7 +1,7 @@
 import {isCurrentChicago,narrativeRegie} from './founders-univers.js';
 import {organizerWorkspace,rememberAccess} from './founders-workspace.js';
 
-const route = '/api/founders/cosa-nostra/preparation';
+const route = '/api/founders/cosa-nostra/preparation?edition=1';
 const chapterTitles = ['L’Héritage', 'Le Partage', 'La Guerre des ombres', 'Les Trahisons', 'La Commission'];
 const $ = id => document.getElementById(id);
 if(new URLSearchParams(location.search).get('mode')==='test')$('sessionMode').value='test';
@@ -81,6 +81,15 @@ function scene(dilemma, metadata, selected) {
  return row;
 }
 
+function describeStory() {
+ if(!preparation?.storyEdition)return;
+ $('crisisHelp').textContent=$('crisisMode').value==='adaptive'?
+  'Les votes déterminent les crises. La régie fixe leur nombre par chapitre. Les quinze décisions-clés restent garanties sur le parcours complet.':
+  'Les crises cochées se jouent dans l’ordre prévu. Les textes tiennent compte des décisions précédentes.';
+ $('storyCount').textContent=$('planSummary').textContent+(dirty()?' · Enregistrez le parcours avant de créer la partie.':'');
+}
+$('crisisMode').addEventListener('change',describeStory);
+
 function selectedCrises() {
  return [...$('chapters').querySelectorAll('input:checked')].map(input => input.value);
 }
@@ -94,8 +103,9 @@ function updateSelection() {
  }
  const crisisIds = selectedCrises();
  const count = 15 + crisisIds.length;
- $('planSummary').textContent = count + ' Conseils sur 25 au maximum · 15 pivots et ' +
+ $('planSummary').textContent = count + ' Conseils · 15 pivots et ' +
   crisisIds.length + (crisisIds.length === 1 ? ' crise' : ' crises');
+ describeStory();
  $('savePlan').disabled = writing || !dirty();
  $('createSession').disabled = writing || dirty();
  $('importCampaign').disabled = writing;
@@ -107,6 +117,9 @@ function render(saved) {
  $('importSettings').open = !saved;
  if (!saved) return;
  const {metadata, dilemmas} = saved.campaign;
+ $('storyControls').hidden=$('planHelp').hidden=!saved.storyEdition;
+ const standard=chapterTitles.flatMap((_,i)=>dilemmas.filter(d=>d.chapter===i+1&&d.type==='Crise').sort((a,b)=>a.number-b.number).slice(0,2).map(d=>d.id));
+ $('crisisMode').value=standard.join()===saved.crisisIds.join()?'adaptive':'fixed';
  $('members').replaceChildren(...metadata.family_objectives.map(({family}) => {
   const label = element('label', 'Effectif · ' + family);
   const count = element('input');
@@ -164,7 +177,7 @@ $('importForm').addEventListener('submit', async event => {
   legacyRevision = response.legacyRevision ?? 0;
   render(response.preparation);
   $('importForm').reset();
-  status('Campagne importée. Le parcours initial retient les deux premières crises de chaque chapitre.');
+  status(preparation.storyEdition?'Campagne importée. Deux crises sont prévues par chapitre.':'Campagne importée. Le parcours initial retient les deux premières crises de chaque chapitre.');
  } catch (error) {
   status(error.message, true);
  } finally {
@@ -201,7 +214,7 @@ $('sessionForm').addEventListener('submit', async event => {
   const members = [...$('members').querySelectorAll('input')].map(field => Number(field.value));
   const code = 'CN' + Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
   const result = await request('/api/founders/cosa-nostra/sessions', 'POST', {
-   members, code, rehearsal:$('sessionMode').value==='test', title:$('sessionTitle').value.trim(), revision:preparation.revision
+   members, code, ...(preparation.storyEdition?{crisisMode:$('crisisMode').value}:{}), rehearsal:$('sessionMode').value==='test', title:$('sessionTitle').value.trim(), revision:preparation.revision
   });
   rememberAccess(result);
   location.assign(narrativeRegie(result.id));

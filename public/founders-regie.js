@@ -222,7 +222,7 @@ function render(s){
  set('tiePriority','Tirage de départage final : '+s.finalTieOrder.map(id=>teamLabel(s,id)).join(' → '));
  $('start').hidden=s.phase!=='READY';
  $('reveal').hidden=s.phase!=='AWAITING_REVEAL';
- const terminal=s.progression?s.progression.terminal:s.reveal?.nextId===null;
+ const terminal=Object.hasOwn(s,'chicagoNext')?s.chicagoNext===null:s.progression?s.progression.terminal:s.reveal?.nextId===null;
  let nextLabel=null,finalLabel=null;
  if(s.campaign){
   if(s.phase==='CHECKPOINT'&&s.campaign.chapter>=5)finalLabel=s.campaign.chapter===6?'Qualifier les chartes':'Ouvrir le chapitre final';
@@ -230,7 +230,7 @@ function render(s){
   else nextLabel=({INTRO:'Présenter le dilemme',PRESENTATION:'Ouvrir la négociation',REVEALED:'Poursuivre',CHECKPOINT:'Reprendre — chapitre suivant'})[s.phase];
  }else if(s.manualCouncil&&s.chicago&&s.phase==='PRESENTATION')nextLabel='Ouvrir la négociation';
  else if(s.phase==='REVEALED'){
-  if(!terminal)nextLabel='Dilemme suivant';
+  if(!terminal)nextLabel=s.chicagoNext?'Suite · '+s.chicagoNext:'Dilemme suivant';
   else if(!s.succession)finalLabel=s.chicago?'Clôturer la répétition':'Terminer la partie';
  }
  $('next').hidden=!nextLabel;if(nextLabel)set('next',nextLabel);

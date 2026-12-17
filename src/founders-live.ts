@@ -1,4 +1,4 @@
-import {finalCommands,chicagoCommand,chicagoFinalView,chicagoScores} from './chicago-succession.ts';
+import {commissionImage,finalCommands,chicagoCommand,chicagoFinalView,chicagoScores} from './chicago-succession.ts';
 import {isChicago,chicagoAmbition,chicagoObjectiveCopy,hasChicagoSuccession,chicagoCityIndicators,chicagoIndicatorLabels} from './founders-chicago.ts';
 import {isV2,GOALS_V2,TIMING_V2,validateTiming,validateThresholds,usesManualCouncil,usesManualNegotiationClock,setPhaseClock,presentDilemma,beginNegotiation,beginVote,revealResolution,nextV2,finishV2,continueHotspring,suspendSitting,resumeSitting,revealHotspringResults} from './founders-v2.ts';
 import {isHotspring,createHotspringState,campaignDilemma,campaignFamily,campaignOrganizer,campaignPresentation,hotspringSupports,crisisCandidates,hotspringCityIndicators,hotspringOutcome,HOTSPRING_INDICATORS} from './founders-hotspring.ts';
@@ -393,6 +393,7 @@ function narrativeAudienceView(s,privateAudience){
  const level=value=>s.gaugeThresholds.filter(t=>value*10/s.game.cityMaximum>t).length;
  const snapshot=record=>{
   const view=copy(record);
+   if(chicago&&s.scenario.chicago.story&&view)delete view.nextId;
   if((chicago||isHotspring(s)&&s.campaign.version>=2)&&view){
    for(const key of ['city','cityBefore','cityAfter'])if(view[key])view[key]=chicago?chicagoCityIndicators(view[key]):hotspringCityIndicators(view[key]);
   }
@@ -402,7 +403,7 @@ function narrativeAudienceView(s,privateAudience){
  return {
   kind:s.kind,id:s.id,code:s.code,title:s.title,phase:s.phase,revision:s.revision,
   ...(isV2(s)?{experienceVersion:2,manualCouncil,timing:manualCouncil?{...s.timing,autoAdvance:false}:copy(s.timing),clock:manualCouncil&&!usesManualNegotiationClock(s)?{...s.clock,deadline:null,remainingMs:null}:copy(s.clock),gaugeThresholds:copy(s.gaugeThresholds)}:{}),
-  ...(hasChicagoSuccession(s)?{succession:chicagoFinalView(s)}:{}),
+  ...(chicago?{succession:chicagoFinalView(s),commissionImage:commissionImage(s)}:{}),
   ...(isChicago(s)?{chicago:true,gaugeMaximum:s.game.cityMaximum}:{}),
   ...(isHotspring(s)?{campaign:campaignPresentation(s,privateAudience)}:{}),
   ...(isHotspring(s)||chicago?{influenceReserve:publicInfluenceReserve(s,resolved)}:{}),
@@ -507,6 +508,8 @@ export function narrativeOrganizerView(s){
   ...(s.succession?{successionAudit:{frozen:copy(s.succession.frozen),request:copy(s.succession.request),events:copy(s.succession.audit),
    rounds:s.succession.rounds.filter(r=>r.closedAt!==null).map(copy),arbitration:copy(s.succession.arbitration??null)}}:{}),
   ...(ambitions?{chicagoFamilyObjectives:ambitions}:{}),
+  ...(ambitions&&s.scenario.chicago.story&&s.phase==='REVEALED'?{chicagoNext:
+   s.lastReveal.nextId===null?null:s.scenario.dilemmas.find(d=>d.id===s.lastReveal.nextId)?.title}:{}),
   familyGoals:isChicago(s)?Object.fromEntries(activeFounders(s.game).map(id=>[id,ambitions?.[id].specialty??chicagoAmbition(s,id).specialty])):copy(s.goals),familyResources:copy(s.game.families),
   ...(isHotspring(s)?{campaignAdmin:campaignOrganizer(s),privateFamilies:Object.fromEntries(activeFounders(s.game).map(id=>[id,campaignFamily(s,id)]))}:{}),
   effectsPreview:councilEffectsPreview(s),

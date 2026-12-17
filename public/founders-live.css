@@ -524,3 +524,21 @@ button.danger{background:#a83333!important;color:#fff!important;border-color:#a8
 .chicago-v3 #chicagoObjectivesAudit {margin-top:1rem}
 .chicago-v3 #chicagoObjectivesAudit summary {cursor:pointer;font-weight:700}
 .chicago-v3 .objectives-audit-list section+section {margin-top:1rem;border-top:1px solid #887356}
+
+/* Commission de Chicago. Le classement laisse la scène de victoire en 16:9. */
+.commission-art{display:block;width:min(100%,420px);height:auto;aspect-ratio:16/9;object-fit:contain;margin:.4rem auto .85rem;border-radius:.4rem}
+.chicago-v3 .chronicle-callback{color:#e2c89c;font-style:italic}
+.commission-result #cineRail #finalRanking{display:grid;gap:.45em;font-size:clamp(14px,1.08vw,38px)}
+.commission-result #cineRail #finalRanking .card{padding:.32em .6em;border:0;border-left:2px solid #827055;margin:0}
+.commission-result #cineRail #finalRanking .card:first-child{color:#ffe0a3;border-color:#ffc862;background:#443524}
+.commission-result #cineRail #finalRanking p{font-size:.9em;margin:0;line-height:1.24}
+.commission-result #cineRail #finalRanking strong{overflow-wrap:anywhere}
+.chicago-v3.projection-dashboard #chicagoSuccession:not([hidden]){font-size:clamp(16px,1.42vw,46px)}
+.chicago-v3.projection-dashboard #chicagoSuccession h2{color:#f5dcad;font:normal clamp(26px,2.1vw,64px) Georgia,serif;margin:.15em 0}
+.chicago-v3.projection-dashboard #chicagoSuccession p{margin:.5em 0}
+.commission-result #winnerTitle{font-family:Georgia,serif;color:#f5dcad}
+.commission-result #narrativeEnding{background:none;border:0;margin:0;padding:0}
+.commission-result #endingText p{font-family:Georgia,serif;font-size:clamp(16px,1.45vw,45px)}
+@media(max-width:850px){
+ .commission-result #cineRail #finalRanking{grid-column:1/-1;grid-row:3;padding:10px}
+}

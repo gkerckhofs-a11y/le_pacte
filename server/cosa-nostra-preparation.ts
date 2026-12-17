@@ -1,4 +1,5 @@
 import {chicagoObjectiveCopy} from '../src/founders-chicago.ts';
+import {balancedChicagoScene,chicagoBalance} from '../src/chicago-balance.ts';
 import {createHash} from 'node:crypto';
 
 const families = ['Moretti', 'Bellini', 'Caruso', 'Vitale', 'Falcone'];
@@ -94,4 +95,21 @@ export function prepareCosaNostra(campaign, crisisIds?) {
  const updated = withCurrentChicagoObjectives(campaign);
  return {campaign:updated, crisisIds: crises.filter(d => selected.includes(d.id)).map(d => d.id),
   checksum: createHash('sha256').update(JSON.stringify(updated)).digest('hex')};
+}
+
+// Only the identified editorial edition may use the authored links. Match IDs,
+// scene types and both proposal titles, independent of JSON order or typography in the intro.
+export function chicagoPlan(prepared) {
+ if(!prepared)return prepared;
+ const {campaign}=prepared;
+ const structure=campaign.dilemmas.map(d=>[d.id,d.type,d.title,
+  ...choices.map(side=>d.options.find(o=>o.choice===side).title)]).sort((a,b)=>a[0].localeCompare(b[0]));
+ const fingerprint=createHash('sha256').update(JSON.stringify(structure)).digest('hex');
+ if(fingerprint!=='c37f2aaf5436b44ee2b48e7d118eff9b871e96dec18b6f4785d373d5357a83fa')return prepared;
+ const priority=campaign.metadata.gauge_mapping;
+ const validPivots=campaign.metadata.family_objectives.every(family=>family.major_slots.every(([id,side])=>
+  side==='POUR'&&chicagoBalance[id]?.[0]?.[priority[family.family]]===6));
+ if(!validPivots)return prepared;
+ const balanced={...campaign,dilemmas:campaign.dilemmas.map(d=>balancedChicagoScene(d,campaign.metadata.gauges))};
+ return {...prepared,storyEdition:1,campaign:balanced,checksum:createHash('sha256').update(JSON.stringify(balanced)).digest('hex')};
 }

@@ -184,3 +184,12 @@ export function chicagoFinalView(s, family?) {
  if (f.stage==='arbitration' && f.arbitration.holder === family) result.arbitrate = f.arbitration.candidates;
  return result;
 }
+
+export function commissionImage(s) {
+ if(s.phase==='SUCCESSION')return {url:'/assets/chicago/v3/commission-scrutin.webp',alt:'Le vote secret devant le fauteuil vide de Serra'};
+ if(s.phase!=='FINISHED'||s.succession?.stage!=='revealed')return null;
+ const id=s.finalResults?.winner;
+ const family=s.scenario.chicago.ambitions[id]?.family;
+ if(!['Moretti','Bellini','Caruso','Vitale','Falcone'].includes(family))return null;
+ return {url:'/assets/chicago/v3/commission-'+family.toLowerCase()+'.webp',alt:'Le nouveau Parrain de la famille '+s.names[id]};
+}

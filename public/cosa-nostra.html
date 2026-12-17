@@ -26,6 +26,15 @@
      <p class="help">Indiquez les effectifs des cinq familles. Vous pourrez convoquer la succession du Parrain depuis la régie.</p>
      <label for="sessionMode">Mode de jeu</label>
      <select id="sessionMode"><option value="live">Partie avec joueurs</option><option value="test">Régie de test · je vote pour les familles</option></select>
+     <div id="storyControls" hidden>
+      <label for="crisisMode">Choix des crises</label>
+      <select id="crisisMode" aria-describedby="crisisHelp">
+       <option value="adaptive">Selon les décisions des familles</option>
+       <option value="fixed">Selon la sélection de la régie</option>
+      </select>
+      <p class="help" id="crisisHelp"></p>
+      <p class="help" id="storyCount" aria-live="polite"></p>
+     </div>
      <label for="sessionTitle">Nom de la partie</label>
      <input id="sessionTitle" maxlength="100" value="Cosa Nostra" required>
      <div id="members"></div>
@@ -39,6 +48,7 @@
    <form class="form-panel" id="planForm"><details><summary>Configurer le parcours des Conseils</summary>
 
     <p class="help">Les quinze pivots sont inclus. Choisissez jusqu’à deux crises par chapitre et relisez les deux issues soumises au vote. Les issues liées aux ambitions restent jouables.</p>
+    <p class="help" id="planHelp" hidden>En mode dynamique, chaque case cochée réserve une place dans ce chapitre. Avec deux crises au premier chapitre, le fauteuil vide ouvre la partie. Avec une seule, la crise suit les trois décisions-clés. Si deux crises conviennent aussi bien, vos choix sont prioritaires. Pour imposer les scènes cochées, sélectionnez le parcours de la régie.</p>
     <p id="planSummary" aria-live="polite"></p>
     <div id="chapters"></div>
     <div class="actions"><button id="savePlan">Enregistrer le parcours</button></div></details>
